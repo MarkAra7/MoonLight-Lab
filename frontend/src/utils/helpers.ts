@@ -18,7 +18,3 @@ export function mediaUrl(path: string | null | undefined, storageBaseUrl = "/sto
   if (/^https?:\/\//.test(path)) return path;
   return `${storageBaseUrl}/${path}`.replace(/\/+/g, "/");
 }
-
-export function isAuthorizedUser(): boolean {
-  return !!localStorage.getItem("auth_token");
-}
