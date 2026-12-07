@@ -387,7 +387,9 @@ class AssessmentAttemptController extends Controller
             'l' => $limit,
         ]));
 
-        return $payload.'.'.$this->encode(hash_hmac('sha256', $payload, (string) config('app.key')));
+        $signature = hash_hmac('sha256', $payload, (string) config('app.key'), true);
+
+        return $payload.'.'.$this->encode($signature);
     }
 
     private function readToken(string $token): ?array
@@ -395,8 +397,8 @@ class AssessmentAttemptController extends Controller
         $parts = explode('.', $token);
         if (count($parts) !== 2) return null;
 
-        $expected = hash_hmac('sha256', $parts[0], (string) config('app.key'));
-        if (! hash_equals($expected, $parts[1])) return null;
+        $expected = hash_hmac('sha256', $parts[0], (string) config('app.key'), true);
+        if (! hash_equals($expected, $this->decode($parts[1]) ?? '')) return null;
 
         $decoded = json_decode($this->decode($parts[0]) ?? '', true);
 
