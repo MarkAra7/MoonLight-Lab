@@ -59,7 +59,7 @@ Skolotājiem pārbaudes darbu veidošana un labošana aizņem daudz laika, bet s
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS 4, Flowbite React, Monaco Editor |
 | **Datu bāze** | MySQL 8.4 (Docker) vai SQLite (lokālai izstrādei) |
 | **Infrastruktūra** | Docker Compose, Nginx, PHP-FPM, Mailpit |
-| **Koda izpilde** | Piston API (attālināts serviss programmēšanas uzdevumiem) |
+| **Koda izpilde** | [Piston](https://github.com/engineer-man/piston) API (koda izpildes serviss) |
 
 **Arhitektūra:**
 
@@ -72,6 +72,8 @@ Laravel API (:8000)
     ├── Piston API (koda uzdevumi)
     └── SMTP (Mailpit lokalajā vidē / īsts pasta serviss produkcībā)
 ```
+
+> **Par Piston:** projekts un pašhostēšanas instrukcijas ir [GitHub repozitorijā](https://github.com/engineer-man/piston), bet API dokumentācija — [piston.readthedocs.io](https://piston.readthedocs.io/en/latest/api-v2/). Skatiet arī sadaļu [Programmēšanas uzdevumu izpilde](#programmēšanas-uzdevumu-izpilde).
 
 ---
 
@@ -261,6 +263,21 @@ Ja vēlaties citu pasta servisu (piem., Mailtrap), nomainiet `backend/.env` fail
 
 > Jaunreģistrētiem lietotājiem e-pasts ir jāapstiprina, pirms viņi var veidot viktorīnas. Demo konti jau ir apstiprināti.
 
+### Programmēšanas uzdevumu izpilde
+
+Koda jautājumi netiek izpildīti pašā Laravel procesā. `backend/app/Services/CodeRunner.php` sūta kodu uz [Piston](https://github.com/engineer-man/piston) API.
+
+> ⚠️ **Svarīgi:** dažas publiski mitinātas Piston instances kopš 2026. gada 15. februāra pieņem tikai whitelist sarakstā iekļautos pieprasījumus un citiem atgriež `401`. Tāpēc koda uzdevumi bez papildu konfigurācijas var nedarboties.
+
+Lai koda uzdevumi strādātu:
+
+1. **Pieprasiet whitelisting** — skatiet sadaļu “Public API” [Piston GitHub repozitorijā](https://github.com/engineer-man/piston#public-api).
+2. **Pašhostējiet Piston** — instrukcijas un API dokumentācija:
+   - <https://github.com/engineer-man/piston>
+   - <https://piston.readthedocs.io/en/latest/api-v2/>
+
+Pašhostēšanas gadījumā `CodeRunner.php` failā esošā adrese ir jānomaina uz sava Piston servera adresi (piem., `http://localhost:2000/api/v2/execute`). Pašlaik tā ir iekodēta tieši failā.
+
 ### MySQL izmantošana lokālajā vidē
 
 Ja nevēlaties SQLite, izveidojiet MySQL datu bāzi un nomainiet `backend/.env`:
@@ -410,9 +427,18 @@ Mainījies `APP_KEY` (piemēram, tas bija tukšs un tika ģenerēts no jauna). I
 - **Lokāli:** pārbaudiet `backend/storage/logs/laravel.log`.
 - Pārliecinieties, ka `MAIL_MAILER` un `MAIL_*` vērtības ir pareizas.
 
+### Programmatūras uzdevums atgriež `Execution service unavailable (status: 401)`
+
+Dažas publiski mitinātas Piston instances kopš 2026. gada 15. februāra pieņem tikai whitelist sarakstā iekļautos pieprasījumus. Iespējamie risinājumi:
+
+- pieprasīt piekļuvi saskaņā ar [Piston “Public API” piezīmi](https://github.com/engineer-man/piston#public-api);
+- pašhostēt Piston un norādīt savu adresi `backend/app/Services/CodeRunner.php` failā.
+
+Plašāk skatiet sadaļu [Programmēšanas uzdevumu izpilde](#programmēšanas-uzdevumu-izpilde).
+
 ### Programmatūras uzdevums atgriež `Could not reach the execution service`
 
-Koda izpilde izmanto publisko Piston API (`https://emkc.org`). Nepieciešams interneta savienojums, un serviss var būt īslaicīgi noslogots vai ierobežot pieprasījumus. Pārbaudiet savienojumu un mēģiniet vēlreiz.
+Backend nevar sazināties ar Piston serveri — pārbaudiet interneta savienojumu vai, ja izmantojat pašhostētu Piston, tā pieejamību un adresi `CodeRunner.php` failā.
 
 ### Frontend rāda 404 vai API kļūdas lokālajā vidē
 
