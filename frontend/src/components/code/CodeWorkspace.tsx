@@ -17,13 +17,35 @@ export interface CodeWorkspaceProps {
   readOnly?: boolean;
 }
 
-type PanelTab = "tests" | "output" | "terminal";
+type PanelTab = "tests" | "output" | "terminal" | "preview";
 
 const toolbarButton = [
   "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700",
   "transition-colors hover:border-sky-500 hover:text-sky-600 disabled:cursor-not-allowed disabled:opacity-50",
   "dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-sky-400 dark:hover:text-sky-300",
 ].join(" ");
+
+function isBrowserLanguage(language: string): boolean {
+  return language === "html" || language === "css";
+}
+
+function browserPreviewDoc(language: string, code: string): string {
+  if (language === "html") return code;
+  return `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>${code}</style>
+</head>
+<body style="font-family: system-ui, sans-serif; padding: 16px; line-height: 1.5;">
+  <h2>CSS preview</h2>
+  <p>This is a sample paragraph for styling.</p>
+  <button>Button</button>
+  <input placeholder="Input field" style="margin-left: 8px;" />
+  <div class="card" style="margin-top: 12px; padding: 12px; border: 1px solid #ddd;">Card block</div>
+</body>
+</html>`;
+}
 
 /** A small VS Code-like workspace: file tree, Monaco editor, test and output panels. */
 export function CodeWorkspace({
@@ -37,12 +59,14 @@ export function CodeWorkspace({
   readOnly = false,
 }: CodeWorkspaceProps) {
   const meta = languageMeta(language);
-  const [panel, setPanel] = useState<PanelTab>("tests");
+  const browserPreview = isBrowserLanguage(language);
+  const [panel, setPanel] = useState<PanelTab>(browserPreview ? "preview" : "tests");
   const [stdin, setStdin] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [testResults, setTestResults] = useState<CodeTestResult[]>([]);
   const [busy, setBusy] = useState(false);
+  const activePanel = browserPreview && panel !== "preview" ? "preview" : panel;
 
   const run = async () => {
     setBusy(true);
@@ -108,7 +132,7 @@ export function CodeWorkspace({
           </select>
         )}
 
-        {!readOnlyRun && (
+        {!readOnlyRun && !browserPreview && (
           <>
             <button type="button" className={toolbarButton} onClick={run} disabled={busy || readOnly}>
               ▶ Run
@@ -123,6 +147,11 @@ export function CodeWorkspace({
             </button>
           </>
         )}
+        {browserPreview && (
+          <span className="ml-auto text-[11px] font-semibold text-slate-400">
+            Browser preview (no execution)
+          </span>
+        )}
       </header>
 
       <div className="flex min-h-[320px]">
@@ -133,7 +162,7 @@ export function CodeWorkspace({
           <p className="bg-white/[0.06] px-3 py-1.5 font-semibold text-slate-200">
             ▾ src
           </p>
-          <p className="py-1.5 pl-7 text-sky-300">main.{meta.extension}</p>
+          <p className="py-1.5 pl-7 text-sky-300">{meta.filename}</p>
           {tests.length > 0 && (
             <>
               <p className="px-3 py-1.5 font-semibold text-slate-200">▾ tests</p>
@@ -169,13 +198,13 @@ export function CodeWorkspace({
 
       <section className="border-t border-white/10 bg-[#10151c]">
         <div className="flex gap-1 border-b border-white/10 px-2">
-          {(["tests", "output", "terminal"] as PanelTab[]).map((tab) => (
+          {(browserPreview ? (["preview"] as PanelTab[]) : (["tests", "output", "terminal"] as PanelTab[])).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setPanel(tab)}
               className={`px-3 py-2 text-[11px] font-bold uppercase tracking-wide ${
-                panel === tab
+                activePanel === tab
                   ? "border-b-2 border-sky-400 text-sky-300"
                   : "text-slate-500 hover:text-slate-300"
               }`}
@@ -185,8 +214,16 @@ export function CodeWorkspace({
           ))}
         </div>
 
-        <div className="max-h-56 min-h-24 overflow-auto px-3 py-3 font-mono text-[12px] leading-relaxed text-slate-300">
-          {panel === "tests" && (
+        <div className={browserPreview ? "bg-white" : "max-h-56 min-h-24 overflow-auto px-3 py-3 font-mono text-[12px] leading-relaxed text-slate-300"}>
+          {browserPreview && activePanel === "preview" && (
+            <iframe
+              title="HTML/CSS preview"
+              sandbox=""
+              srcDoc={browserPreviewDoc(language, code)}
+              className="h-56 w-full border-0 bg-white"
+            />
+          )}
+          {!browserPreview && activePanel === "tests" && (
             <>
               {tests.length === 0 && (
                 <p className="text-slate-500">No visible tests for this task.</p>
@@ -228,14 +265,14 @@ export function CodeWorkspace({
             </>
           )}
 
-          {panel === "output" && (
+          {!browserPreview && activePanel === "output" && (
             <>
               <pre className="whitespace-pre-wrap">{output || "(no output)"}</pre>
               {error && <pre className="mt-2 whitespace-pre-wrap text-rose-300">{error}</pre>}
             </>
           )}
 
-          {panel === "terminal" && (
+          {!browserPreview && activePanel === "terminal" && (
             <div className="space-y-2">
               <p className="text-slate-500">$ stdin for main.{meta.extension}</p>
               <textarea
