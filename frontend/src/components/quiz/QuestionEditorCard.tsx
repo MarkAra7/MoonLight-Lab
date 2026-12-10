@@ -10,7 +10,7 @@ import {
   type QuestionDraft,
 } from "@/config/questionTypes";
 import { CodeWorkspace } from "@/components/code/CodeWorkspace";
-import { CODE_LANGUAGES } from "@/editor/monacoSetup";
+import { CODE_LANGUAGES, CODE_STARTER_TEMPLATES } from "@/editor/monacoSetup";
 
 const inputClasses = [
   "w-full rounded-[10px] border bg-slate-50 px-4 py-3.5 text-sm text-slate-900",
@@ -278,7 +278,23 @@ export function QuestionEditorCard({
                 id={`code-language-${question.key}`}
                 value={question.code_language}
                 disabled={disabled}
-                onChange={(event) => onChange({ ...question, code_language: event.target.value })}
+                onChange={(event) => {
+                  const nextLanguage = event.target.value;
+                  const nextTemplate = CODE_STARTER_TEMPLATES[nextLanguage as keyof typeof CODE_STARTER_TEMPLATES];
+                  const currentTemplate = CODE_STARTER_TEMPLATES[question.code_language as keyof typeof CODE_STARTER_TEMPLATES];
+                  const canReplaceStarter =
+                    question.starter_code.trim() === "" ||
+                    (currentTemplate !== undefined && question.starter_code === currentTemplate);
+
+                  onChange({
+                    ...question,
+                    code_language: nextLanguage,
+                    starter_code:
+                      canReplaceStarter && nextTemplate !== undefined
+                        ? nextTemplate
+                        : question.starter_code,
+                  });
+                }}
                 className={`${inputClasses} w-auto min-w-[14rem] py-2 font-semibold`}
               >
                 {CODE_LANGUAGES.map((item) => (
@@ -287,11 +303,27 @@ export function QuestionEditorCard({
                   </option>
                 ))}
               </select>
+              {(() => {
+                const template = CODE_STARTER_TEMPLATES[question.code_language as keyof typeof CODE_STARTER_TEMPLATES];
+                if (!template || question.starter_code === template) return null;
+                return (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onChange({ ...question, starter_code: template })}
+                    className="mt-2 inline-flex text-xs font-bold text-sky-600 transition-colors hover:text-sky-500 dark:text-sky-400 dark:hover:text-sky-300"
+                  >
+                    Insert starter template
+                  </button>
+                );
+              })()}
             </div>
 
             <div>
               <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Starter code and tests
+                {question.code_language === "html" || question.code_language === "css"
+                  ? "Starter code and preview"
+                  : "Starter code and tests"}
               </span>
               <CodeWorkspace
                 code={question.starter_code}
@@ -301,11 +333,13 @@ export function QuestionEditorCard({
                 tests={question.tests}
               />
               <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                Students see the starter code and every test that is not marked hidden. Hidden tests
-                are used only when their submission is graded.
+                {question.code_language === "html" || question.code_language === "css"
+                  ? "HTML/CSS is shown as a browser preview for students (no Run button)."
+                  : "Students see the starter code and every test that is not marked hidden. Hidden tests are used only when their submission is graded."}
               </p>
             </div>
 
+            {question.code_language !== "html" && question.code_language !== "css" && (
             <div>
               <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Test cases
@@ -393,6 +427,7 @@ export function QuestionEditorCard({
                 Add test
               </button>
             </div>
+            )}
           </div>
         )}
 

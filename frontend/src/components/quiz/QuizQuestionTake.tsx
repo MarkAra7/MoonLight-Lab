@@ -1,4 +1,4 @@
-import type { Question } from "@/api/types";
+﻿import type { Question } from "@/api/types";
 import { CodeWorkspace } from "@/components/code/CodeWorkspace";
 import { questionTypeMeta } from "@/config/questionTypes";
 
@@ -99,7 +99,7 @@ export function QuizQuestionTake({
             value={value.text ?? ""}
             disabled={disabled}
             onChange={(event) => onChange({ ...value, text: event.target.value })}
-            placeholder="Type your answer…"
+            placeholder="Type your answerâ€¦"
             aria-label={`Answer for question ${position}`}
             className={inputClasses}
           />
@@ -108,20 +108,30 @@ export function QuizQuestionTake({
 
       {question.question_type === "code" && (
         <div className="mt-5">
-          <p className="mb-3 text-sm font-medium text-slate-500 dark:text-slate-400">
-            Write a program that satisfies the visible tests. Hidden tests are also used when your
-            answer is graded.
-          </p>
-          <CodeWorkspace
-            code={value.code ?? question.code_config?.starter_code ?? ""}
-            onChange={(code) => onChange({ ...value, code })}
-            language={question.code_config?.language ?? "js"}
-            languageLocked
-            tests={question.code_config?.tests ?? []}
-            readOnly={disabled}
-          />
+          {(() => {
+            const language = question.code_config?.language ?? "js";
+            const isWeb = language === "html" || language === "css";
+            return (
+              <>
+                <p className="mb-3 text-sm font-medium text-slate-500 dark:text-slate-400">
+                  {isWeb
+                    ? "Edit the code and check the live preview. No Run button is needed."
+                    : "Write a program that satisfies the visible tests. Hidden tests are also used when your answer is graded."}
+                </p>
+                <CodeWorkspace
+                  code={value.code ?? question.code_config?.starter_code ?? ""}
+                  onChange={(code) => onChange({ ...value, code })}
+                  language={language}
+                  languageLocked
+                  tests={question.code_config?.tests ?? []}
+                  readOnly={disabled}
+                />
+              </>
+            );
+          })()}
         </div>
       )}
+
 
       {(meta.answerMode === "single" || meta.answerMode === "multi" || meta.answerMode === "binary") && (
         <ul className="mt-5 flex flex-col gap-3">
@@ -149,3 +159,4 @@ export function QuizQuestionTake({
     </article>
   );
 }
+
