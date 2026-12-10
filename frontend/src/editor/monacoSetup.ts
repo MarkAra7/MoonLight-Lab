@@ -37,6 +37,8 @@ loader.config({ monaco });
 export const CODE_LANGUAGES = [
   { value: "js", label: "JavaScript", extension: "js", monaco: "javascript" },
   { value: "ts", label: "TypeScript", extension: "ts", monaco: "typescript" },
+  { value: "html", label: "HTML", extension: "html", monaco: "html" },
+  { value: "css", label: "CSS", extension: "css", monaco: "css" },
   { value: "py", label: "Python", extension: "py", monaco: "python" },
   { value: "java", label: "Java", extension: "java", monaco: "java" },
   { value: "cpp", label: "C++", extension: "cpp", monaco: "cpp" },
@@ -51,12 +53,64 @@ export const CODE_LANGUAGES = [
 
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number]["value"];
 
-export function languageMeta(language: string): { monaco: string; extension: string; label: string } {
+export const CODE_STARTER_TEMPLATES: Partial<Record<CodeLanguage, string>> = {
+  html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Page</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 40px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hello, world!</h1>
+  <p>Start building your page here.</p>
+</body>
+</html>
+`,
+  css: `body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 40px;
+  background: #f8fafc;
+  color: #1f2937;
+}
+
+h1 {
+  color: #2563eb;
+}
+
+.card {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+`,
+};
+
+export function languageMeta(language: string): { monaco: string; extension: string; label: string; filename: string } {
   const found = CODE_LANGUAGES.find((item) => item.value === language);
+  const extension = found?.extension ?? "txt";
+  const filename =
+    found?.value === "html" ? "index.html" :
+    found?.value === "css" ? "app.css" :
+    `main.${extension}`;
 
   return {
     monaco: found?.monaco ?? language,
-    extension: found?.extension ?? "txt",
+    extension,
     label: found?.label ?? language.toUpperCase(),
+    filename,
   };
+}
+
+export function isWebLanguage(language: string): boolean {
+  return language === "html" || language === "css";
 }
