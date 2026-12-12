@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers\Api\V1\Student;
 
@@ -253,13 +253,15 @@ class QuizAttemptController extends Controller
 
         foreach ($questions as $question) {
             $given = $submitted->get($question->question_id) ?? [];
-            $scorable = $question->question_type !== 'theory';
+            $isWebCode = $question->question_type === 'code'
+                && in_array($question->language, ['html', 'css', 'html_css'], true);
+            $scorable = $question->question_type !== 'theory' && ! $isWebCode;
             $correct = $scorable ? $this->isCorrect($question, $given) : null;
             $code = (string) ($given['code'] ?? '');
             $testSummary = null;
             $testResults = [];
 
-            if ($question->question_type === 'code') {
+            if ($question->question_type === 'code' && ! $isWebCode) {
                 $outcome = $this->runner->runTests($code, $question->language, $question->tests);
                 $correct = $outcome['total'] > 0 && $outcome['passed'] === $outcome['total'];
                 $testSummary = ['passed' => $outcome['passed'], 'total' => $outcome['total']];
@@ -524,3 +526,5 @@ class QuizAttemptController extends Controller
         return $assignment->attempts()->where('student_id', $studentId)->count() + 1;
     }
 }
+
+

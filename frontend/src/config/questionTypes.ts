@@ -315,8 +315,11 @@ export function validateQuestionDraft(draft: QuestionDraft, position: number): s
     return `${label} needs the correct answer.`;
   }
 
-  if (meta.id === "code" && draft.tests.length === 0) {
-    return `${label} needs at least one test.`;
+  if (meta.id === "code") {
+    const isWeb = draft.code_language === "html" || draft.code_language === "css" || draft.code_language === "html_css";
+    if (!isWeb && draft.tests.length === 0) {
+      return `${label} needs at least one test.`;
+    }
   }
 
   if (meta.answerMode === "binary") {

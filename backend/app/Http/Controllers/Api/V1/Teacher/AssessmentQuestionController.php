@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers\Api\V1\Teacher;
 
@@ -42,7 +42,9 @@ class AssessmentQuestionController extends Controller
             if (empty($data['config']['language'])) {
                 return response()->json(['message' => 'A code question needs a language.'], 422);
             }
-            if (empty($data['config']['tests'])) {
+            $language = (string) ($data['config']['language'] ?? '');
+            $isWeb = in_array($language, ['html', 'css', 'html_css'], true);
+            if (! $isWeb && empty($data['config']['tests'])) {
                 return response()->json(['message' => 'A code question needs at least one test.'], 422);
             }
         }
@@ -123,3 +125,4 @@ class AssessmentQuestionController extends Controller
         if ($question->assessment->teacher_id !== $request->user()->id) abort(403);
     }
 }
+

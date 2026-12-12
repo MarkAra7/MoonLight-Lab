@@ -1,4 +1,4 @@
-﻿import { loader } from "@monaco-editor/react";
+import { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 import editorWorker from "monaco-editor/editor/editor.worker.js?worker";
 import jsonWorker from "monaco-editor/language/json/json.worker.js?worker";
@@ -39,6 +39,7 @@ export const CODE_LANGUAGES = [
   { value: "ts", label: "TypeScript", extension: "ts", monaco: "typescript" },
   { value: "html", label: "HTML", extension: "html", monaco: "html" },
   { value: "css", label: "CSS", extension: "css", monaco: "css" },
+  { value: "html_css", label: "HTML + CSS", extension: "html", monaco: "html" },
   { value: "py", label: "Python", extension: "py", monaco: "python" },
   { value: "java", label: "Java", extension: "java", monaco: "java" },
   { value: "cpp", label: "C++", extension: "cpp", monaco: "cpp" },
@@ -93,6 +94,55 @@ h1 {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 `,
+  html_css: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Page</title>
+</head>
+<body>
+  <main class="card">
+    <h1>Hello, world!</h1>
+    <p>Start building your page here.</p>
+    <button class="btn">Click me</button>
+  </main>
+</body>
+</html>
+
+/* --- CSS --- */
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 40px;
+  background: #f8fafc;
+  color: #1f2937;
+}
+
+.card {
+  max-width: 560px;
+  margin: 0 auto;
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+  margin-top: 0;
+  color: #2563eb;
+}
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+`,
 };
 
 export function languageMeta(language: string): { monaco: string; extension: string; label: string; filename: string } {
@@ -101,6 +151,7 @@ export function languageMeta(language: string): { monaco: string; extension: str
   const filename =
     found?.value === "html" ? "index.html" :
     found?.value === "css" ? "app.css" :
+    found?.value === "html_css" ? "index.html" :
     `main.${extension}`;
 
   return {
@@ -112,5 +163,32 @@ export function languageMeta(language: string): { monaco: string; extension: str
 }
 
 export function isWebLanguage(language: string): boolean {
-  return language === "html" || language === "css";
+  return language === "html" || language === "css" || language === "html_css";
+}
+
+export function splitWebProject(code: string): { html: string; css: string } {
+  const marker = "/* --- CSS --- */";
+  const index = code.indexOf(marker);
+  if (index === -1) {
+    const trimmed = code.trim();
+    if (trimmed.startsWith("<") || trimmed.includes("<!doctype") || trimmed.includes("<html")) {
+      return { html: code, css: "" };
+    }
+    if (trimmed === "") {
+      return { html: CODE_STARTER_TEMPLATES.html ?? "", css: CODE_STARTER_TEMPLATES.css ?? "" };
+    }
+    return { html: CODE_STARTER_TEMPLATES.html ?? "", css: code };
+  }
+  return {
+    html: code.slice(0, index).trimEnd(),
+    css: code.slice(index + marker.length).trimStart(),
+  };
+}
+
+export function joinWebProject(html: string, css: string): string {
+  return `${html.trimEnd()}
+
+/* --- CSS --- */
+${css.trimStart()}
+`;
 }

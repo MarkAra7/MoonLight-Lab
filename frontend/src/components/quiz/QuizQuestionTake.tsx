@@ -1,4 +1,4 @@
-﻿import type { Question } from "@/api/types";
+import type { Question } from "@/api/types";
 import { CodeWorkspace } from "@/components/code/CodeWorkspace";
 import { questionTypeMeta } from "@/config/questionTypes";
 
@@ -110,7 +110,7 @@ export function QuizQuestionTake({
         <div className="mt-5">
           {(() => {
             const language = question.code_config?.language ?? "js";
-            const isWeb = language === "html" || language === "css";
+            const isWeb = language === "html" || language === "css" || language === "html_css";
             return (
               <>
                 <p className="mb-3 text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -159,4 +159,5 @@ export function QuizQuestionTake({
     </article>
   );
 }
+
 

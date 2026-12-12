@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers\Api\V1\Student;
 
@@ -167,37 +167,42 @@ class AssessmentAttemptController extends Controller
             $visibleTests = [];
 
             if ($scorable) {
-                $total += (int) $question->points;
-
                 if ($question->question_type === 'code') {
-                    $outcome = $this->runner->runTests(
-                        (string) ($given['code'] ?? ''),
-                        $question->language,
-                        $question->tests
-                    );
-                    $passed = $outcome['passed'];
-                    $count = $outcome['total'];
-                    $earned = $count > 0 ? round($question->points * $passed / $count, 2) : 0;
-                    $correct = $passed === $count && $count > 0;
-                    $testSummary = ['passed' => $passed, 'total' => $count];
-                    $visibleTests = collect($outcome['results'])
-                        ->reject(fn ($result) => $result['hidden'])
-                        ->map(fn ($result) => [
-                            'test' => $result['test'],
-                            'passed' => $result['passed'],
-                            'input' => $result['input'],
-                            'expected_output' => $result['expected_output'],
-                            'actual_output' => $result['actual_output'],
-                            'error' => $result['error'],
-                        ])
-                        ->values()
-                        ->all();
+                    $isWeb = in_array($question->language, ['html', 'css', 'html_css'], true);
+                    if ($isWeb) {
+                        $correct = null;
+                    } else {
+                        $total += (int) $question->points;
+                        $outcome = $this->runner->runTests(
+                            (string) ($given['code'] ?? ''),
+                            $question->language,
+                            $question->tests
+                        );
+                        $passed = $outcome['passed'];
+                        $count = $outcome['total'];
+                        $earned = $count > 0 ? round($question->points * $passed / $count, 2) : 0;
+                        $correct = $passed === $count && $count > 0;
+                        $testSummary = ['passed' => $passed, 'total' => $count];
+                        $visibleTests = collect($outcome['results'])
+                            ->reject(fn ($result) => $result['hidden'])
+                            ->map(fn ($result) => [
+                                'test' => $result['test'],
+                                'passed' => $result['passed'],
+                                'input' => $result['input'],
+                                'expected_output' => $result['expected_output'],
+                                'actual_output' => $result['actual_output'],
+                                'error' => $result['error'],
+                            ])
+                            ->values()
+                            ->all();
+                        $score += $earned;
+                    }
                 } else {
+                    $total += (int) $question->points;
                     $correct = $this->isCorrect($question, $given);
                     $earned = $correct ? (int) $question->points : 0;
+                    $score += $earned;
                 }
-
-                $score += $earned;
             }
 
             $row = [
@@ -474,3 +479,4 @@ class AssessmentAttemptController extends Controller
         return $payload;
     }
 }
+
