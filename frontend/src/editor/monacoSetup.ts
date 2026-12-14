@@ -166,10 +166,17 @@ export function isWebLanguage(language: string): boolean {
   return language === "html" || language === "css" || language === "html_css";
 }
 
+const WEB_CSS_MARKER = "/* --- CSS --- */";
+const WEB_CSS_SEPARATOR = `\n${WEB_CSS_MARKER}\n`;
+
 export function splitWebProject(code: string): { html: string; css: string } {
-  const marker = "/* --- CSS --- */";
-  const index = code.indexOf(marker);
-  if (index === -1) {
+  const index = code.indexOf(WEB_CSS_SEPARATOR);
+  if (index !== -1) {
+    return { html: code.slice(0, index), css: code.slice(index + WEB_CSS_SEPARATOR.length) };
+  }
+
+  const raw = code.indexOf(WEB_CSS_MARKER);
+  if (raw === -1) {
     const trimmed = code.trim();
     if (trimmed.startsWith("<") || trimmed.includes("<!doctype") || trimmed.includes("<html")) {
       return { html: code, css: "" };
@@ -179,16 +186,14 @@ export function splitWebProject(code: string): { html: string; css: string } {
     }
     return { html: CODE_STARTER_TEMPLATES.html ?? "", css: code };
   }
-  return {
-    html: code.slice(0, index).trimEnd(),
-    css: code.slice(index + marker.length).trimStart(),
-  };
+
+  const before = code.slice(0, raw);
+  const after = code.slice(raw + WEB_CSS_MARKER.length);
+  const html = before.endsWith("\n") ? before.slice(0, before.endsWith("\r\n") ? -2 : -1) : before;
+  const css = after.startsWith("\n") ? after.slice(1) : after.startsWith("\r\n") ? after.slice(2) : after;
+  return { html, css };
 }
 
 export function joinWebProject(html: string, css: string): string {
-  return `${html.trimEnd()}
-
-/* --- CSS --- */
-${css.trimStart()}
-`;
+  return `${html}${WEB_CSS_SEPARATOR}${css}`;
 }
