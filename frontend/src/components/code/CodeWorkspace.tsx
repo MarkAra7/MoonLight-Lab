@@ -39,7 +39,7 @@ function browserPreviewDoc(language: string, code: string): string {
     if (linkPattern.test(html)) {
       return html.replace(linkPattern, `<style>\n${css}\n</style>`);
     }
-    return html;
+    return "";
   }
   return `<!doctype html>
 <html>
