@@ -35,18 +35,11 @@ function browserPreviewDoc(language: string, code: string): string {
   if (language === "html") return code;
   if (language === "html_css") {
     const { html, css } = splitWebProject(code);
-    const styleTag = `<style>\n${css}\n</style>`;
     const linkPattern = /<link\b[^>]*\bhref=["'](?:\.\/)?app\.css["'][^>]*\/?>/i;
     if (linkPattern.test(html)) {
-      return html.replace(linkPattern, styleTag);
+      return html.replace(linkPattern, `<style>\n${css}\n</style>`);
     }
-    if (html.includes("</head>")) {
-      return html.replace("</head>", `${styleTag}\n</head>`);
-    }
-    if (html.trim() === "") {
-      return `<!doctype html><html><head><meta charset="utf-8" />${styleTag}</head><body></body></html>`;
-    }
-    return `<!doctype html><html><head><meta charset="utf-8" />${styleTag}</head><body>${html}</body></html>`;
+    return html;
   }
   return `<!doctype html>
 <html>
