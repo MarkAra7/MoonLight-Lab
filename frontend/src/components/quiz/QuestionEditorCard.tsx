@@ -1,4 +1,4 @@
-import {
+﻿import {
   MATCH_MODES,
   QUESTION_TYPES,
   makeAnswerDraft,
@@ -10,7 +10,7 @@ import {
   type QuestionDraft,
 } from "@/config/questionTypes";
 import { CodeWorkspace } from "@/components/code/CodeWorkspace";
-import { CODE_LANGUAGES, CODE_STARTER_TEMPLATES } from "@/editor/monacoSetup";
+import { CODE_LANGUAGES, CODE_STARTER_TEMPLATES, isWebLanguage } from "@/editor/monacoSetup";
 
 const inputClasses = [
   "w-full rounded-[10px] border bg-slate-50 px-4 py-3.5 text-sm text-slate-900",
@@ -196,7 +196,7 @@ export function QuestionEditorCard({
             disabled={disabled}
             onChange={(event) => onChange({ ...question, question_text: event.target.value })}
             placeholder={
-              question.question_type === "theory" ? "Song Celebration" : "Type your questionâ€¦"
+              question.question_type === "theory" ? "Song Celebration" : "Type your questionÃ¢â‚¬Â¦"
             }
             className={`${inputClasses} resize-y`}
           />
@@ -259,7 +259,7 @@ export function QuestionEditorCard({
               value={question.theory_content}
               disabled={disabled}
               onChange={(event) => onChange({ ...question, theory_content: event.target.value })}
-              placeholder="What the student should read before continuingâ€¦"
+              placeholder="What the student should read before continuingÃ¢â‚¬Â¦"
               className={`${inputClasses} resize-y`}
             />
           </div>
@@ -360,7 +360,7 @@ export function QuestionEditorCard({
                         htmlFor={`test-input-${test.key}`}
                         className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500"
                       >
-                        Case {index + 1} â€” input (stdin)
+                        Case {index + 1} Ã¢â‚¬â€ input (stdin)
                       </label>
                       <textarea
                         id={`test-input-${test.key}`}
@@ -457,7 +457,7 @@ export function QuestionEditorCard({
         {isChoice && (
           <div>
             <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-              {meta.answerMode === "single" ? "Answers â€” pick the correct one" : "Answers â€” tick the correct ones"}
+              {meta.answerMode === "single" ? "Answers Ã¢â‚¬â€ pick the correct one" : "Answers Ã¢â‚¬â€ tick the correct ones"}
             </span>
 
             <ul className="flex flex-col gap-3">
@@ -519,4 +519,5 @@ export function QuestionEditorCard({
     </article>
   );
 }
+
 
